@@ -1,12 +1,36 @@
 # WTS IntraSoc Market Making Challenge: Final Bot
 
-Our team's final submission for the Warwick Trading Society IntraSoc Market Making Challenge. The bot quotes two-sided markets in three assets (**A**, **B** and **C**) every tick across a 10,000-tick match. It manages inventory within a ±50 position limit and protects itself against adverse selection, price jumps and a stale order book.
+Our team's final submission for the Warwick Trading Society IntraSoc Market Making Challenge, which **won the challenge** against other teams' bots in head-to-head matches. Built as a two-person team. The bot quotes two-sided markets in three assets (**A**, **B** and **C**) every tick across a 10,000-tick match. It manages inventory within a ±50 position limit and protects itself against adverse selection, price jumps and a stale order book.
 
 The full design write-up, including a worked example tick, is in [`docs/design-rationale.pdf`](docs/design-rationale.pdf).
 
 ## Results
 
-Measured against our first version, which priced spreads with the GLFT (Guéant–Lehalle–Fernandez-Tapia) optimal market-making formula:
+All figures below are local backtests on the four public training packs, run with the organisers' matching engine. P&L is net of fees and marked at public reference prices, so it is not the official tournament score. Our first version priced spreads with the GLFT (Guéant–Lehalle–Fernandez-Tapia) optimal market-making formula.
+
+### Out-of-sample
+
+Rotating holdout: fitted constants are estimated on three packs and the bot is scored on the fourth, rotating through all four packs. The first version was refitted the same way. Feature selection used results from all four packs.
+
+| Metric | Result |
+|---|---|
+| Mean P&L per match, solo | **12,614**, against 11,123 for the first version (**+13%**) |
+| Max drawdown as a share of final P&L | **0.57%** solo, **0.77%** against five rival strategies |
+| Per-match Sharpe ratio | **34.3** solo, **28.4** against five rival strategies |
+| Head-to-head against five rival strategies | **60 of 60** matches won |
+| Profitable 500-tick windows | **100%** solo, **99.8%** against rival strategies |
+
+The five rival strategies are test bots we wrote to imitate different competitor styles: a pennying bot, a wide GLFT bot, a tight quoting bot, a jittered copy of an earlier version, and our previous version. Each played three matches per pack.
+
+**How the metrics are calculated**
+
+- **Sharpe ratio:** the mean of the tick-by-tick equity changes within one 10,000-tick match, divided by their standard deviation, multiplied by √10,000. It is averaged over the four held-out matches and is not annualised. It is high because market making earns the spread in many small, steady amounts.
+- **Max drawdown:** the largest fall in equity below its running peak during a match, divided by the match's final P&L.
+- **Profitable windows:** each match is split into 20 non-overlapping 500-tick windows, and the metric is the share of windows where equity ended higher than it started.
+
+### In-sample comparison
+
+Here both bots use constants fitted on all four packs and are scored on those same packs:
 
 | Test | GLFT version | Final submission |
 |---|---|---|
